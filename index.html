@@ -16,11 +16,13 @@
       color: #e2e8f0;
       min-height: 100dvh;
     }
-    #modal { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.25s ease, visibility 0.25s ease; }
-    #modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-    #modal-card { transform: translateY(28px) scale(0.98); opacity: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
-    #modal.is-open #modal-card { transform: translateY(0) scale(1); opacity: 1; }
-    @media (min-width: 640px) { #modal-card { transform: translateY(12px) scale(0.94); } }
+    #modal, #rules-modal, #quotes-modal { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.22s ease, visibility 0.22s ease; }
+    #modal.is-open, #rules-modal.is-open, #quotes-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+    #modal-card, #rules-modal-card, #quotes-modal-card { transform: translateY(24px) scale(0.98); opacity: 0; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+    #modal.is-open #modal-card, #rules-modal.is-open #rules-modal-card, #quotes-modal.is-open #quotes-modal-card { transform: translateY(0) scale(1); opacity: 1; }
+    @media (min-width: 640px) {
+      #modal-card, #rules-modal-card, #quotes-modal-card { transform: translateY(12px) scale(0.94); }
+    }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
@@ -29,22 +31,34 @@
     <header class="text-center space-y-3">
       <img src="data:image/webp;base64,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" alt="@coldroomdrafts" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border border-white/15 shadow-2xl mx-auto" />
       <h1 class="font-bold tracking-tight text-slate-100" style="font-size: clamp(1.25rem, 3vw, 1.65rem);">@coldroomdrafts</h1>
-      <p class="text-slate-400 max-w-md mx-auto leading-relaxed" style="font-size: clamp(0.875rem, 2vw, 0.95rem);">An anonymous community for unpopular opinions and quiet truths.</p>
+      <p class="text-slate-400 max-w-md mx-auto leading-relaxed" style="font-size: clamp(0.875rem, 2vw, 0.95rem);">An anonymous community for unpopular opinions, quiet truths &amp; late night thoughts.</p>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-xs text-slate-300 mx-auto mt-1">
-        <span class="w-2 h-2 rounded-full animate-pulse" style="background:#f8fafc;"></span>
+        <span class="w-2 h-2 rounded-full animate-pulse" style="background:#a855f7;"></span>
         <span>Listening quietly · Posting soon</span>
       </div>
     </header>
-    <div class="space-y-3"><button type="button" onclick="openModal()" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(24, 24, 27, 0.8)); border-color: rgba(255, 255, 255, 0.25);" class="group w-full text-left border rounded-full px-5 py-4 flex items-center justify-between gap-4 transition hover:-translate-y-0.5 hover:border-white/25 cursor-pointer">
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><button type="button" onclick="openModal()" style="background: rgba(24, 24, 27, 0.8); border-color: rgba(255,255,255,0.08);" class="group w-full text-left border rounded-full px-5 py-4 flex items-center justify-between gap-4 transition hover:-translate-y-0.5 hover:border-white/25 cursor-pointer">
       <div class="min-w-0">
         <div class="font-semibold text-[15px] text-slate-100 truncate">Submit an Unpopular Opinion</div>
-        <div class="text-xs text-slate-400 mt-0.5 truncate">100% anonymous — best ones get posted</div>
+        <div class="text-xs text-slate-400 mt-0.5 truncate">100% anonymous confession box</div>
+      </div>
+      <span class="text-slate-400 group-hover:text-slate-100 group-hover:translate-x-0.5 transition text-sm shrink-0">→</span>
+    </button><button type="button" onclick="openRulesModal()" style="background: rgba(24, 24, 27, 0.8); border-color: rgba(255,255,255,0.08);" class="group w-full text-left border rounded-full px-5 py-4 flex items-center justify-between gap-4 transition hover:-translate-y-0.5 hover:border-white/25 cursor-pointer">
+      <div class="min-w-0">
+        <div class="font-semibold text-[15px] text-slate-100 truncate">Community Rules</div>
+        <div class="text-xs text-slate-400 mt-0.5 truncate">How we keep the room fair</div>
+      </div>
+      <span class="text-slate-400 group-hover:text-slate-100 group-hover:translate-x-0.5 transition text-sm shrink-0">→</span>
+    </button><button type="button" onclick="openQuotesModal()" style="background: rgba(24, 24, 27, 0.8); border-color: rgba(255,255,255,0.08);" class="group w-full text-left border rounded-full px-5 py-4 flex items-center justify-between gap-4 transition hover:-translate-y-0.5 hover:border-white/25 cursor-pointer">
+      <div class="min-w-0">
+        <div class="font-semibold text-[15px] text-slate-100 truncate">Quotes</div>
+        <div class="text-xs text-slate-400 mt-0.5 truncate">Quotes to sit with</div>
       </div>
       <span class="text-slate-400 group-hover:text-slate-100 group-hover:translate-x-0.5 transition text-sm shrink-0">→</span>
     </button></div>
-    
-    <div class="pt-2 text-center">
-      <button onclick="copyPageUrl()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium text-slate-300 transition cursor-pointer">Copy Page Link</button>
+    <div class="pt-2 text-center flex items-center justify-center gap-2 flex-wrap">
+      <button type="button" onclick="copyPageUrl()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium text-slate-300 transition cursor-pointer">Copy Page Link</button>
     </div>
     <footer class="text-center text-[11px] text-slate-500 pt-2">© 2026 @coldroomdrafts</footer>
   </main>
@@ -65,21 +79,141 @@
     </div>
   </div>
 
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="rules-modal-card" class="w-full max-w-md bg-[#0b1018] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-100">Community Rulebook</h2>
+        <button type="button" onclick="closeRulesModal()" class="text-slate-400 hover:text-slate-100 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+        <li><strong class="text-slate-100">Attack the opinion, not the person</strong>: Disagreeing is the point, but insults or mockery get dropped.</li><li><strong class="text-slate-100">Keep it anonymous—both ways</strong>: No real names, handles, workplaces, DMs, or identifying details.</li><li><strong class="text-slate-100">No hate, slurs, or dogpiles</strong>: Unpopular opinions aren't a cover for cruelty or harassment.</li><li><strong class="text-slate-100">Signal over rage bait</strong>: Skip empty bait; lead with a real observation.</li><li><strong class="text-slate-100">No preaching &amp; light curation</strong>: Share what you notice, and expect edits for clarity or anonymity.</li>
+      </ul>
+      <div class="pt-1 flex justify-end">
+        <button type="button" onclick="closeRulesModal(); openModal();" style="background:#f8fafc; color:#020617;" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Drop a Take</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quotes-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="quotes-modal-card" class="w-full max-w-md bg-[#0b1018] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-100">Quote Deck</h2>
+        <button type="button" onclick="closeQuotesModal()" class="text-slate-400 hover:text-slate-100 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <blockquote id="quote-text" class="text-sm text-slate-200 leading-relaxed bg-white/[0.03] border border-white/10 rounded-2xl p-4 min-h-[88px] flex items-center"></blockquote>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="nextQuote()" style="background:#f8fafc; color:#020617;" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Next Quote</button>
+          <button type="button" onclick="copyQuote()" class="px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs text-slate-300 cursor-pointer">Copy</button>
+        </div>
+        <button type="button" onclick="closeQuotesModal(); openModal();" class="text-xs text-slate-400 hover:text-slate-100 cursor-pointer">Drop a Take</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 border border-white/15 text-xs text-slate-100 opacity-0 pointer-events-none transition-opacity"></div>
 
   <script>
-    const WEB3FORMS_KEY = "68cc4b3a-eab9-4660-9316-53c5ba42f175";
+    const WEB3FORMS_KEY = "";
     const EMAIL_SUBJECT = "New @coldroomdrafts anonymous opinion";
+    const QUOTE_DECK = ["\"If you tell the truth, you don't have to remember anything.\" — Mark Twain"];
+    const QUOTE_SOURCE_URL = "https://cdn.jsdelivr.net/gh/JamesFT/Database-Quotes-JSON@master/quotes.json";
     const modal = document.getElementById("modal");
+    const rulesModal = document.getElementById("rules-modal");
+    const quotesModal = document.getElementById("quotes-modal");
+    const quoteTextEl = document.getElementById("quote-text");
     const ta = document.getElementById("opinion-text");
     const cc = document.getElementById("char-count");
     const btn = document.getElementById("send-opinion-btn");
     const botcheck = document.getElementById("botcheck");
+    let quoteIdx = 0;
+    let remoteQuotes = null;
+    let fetchingQuotes = false;
 
-    function openModal() { modal.classList.add("is-open"); document.body.style.overflow = "hidden"; }
-    function closeModal() { modal.classList.remove("is-open"); document.body.style.overflow = ""; }
+    function syncBodyScroll() {
+      const anyOpen = modal.classList.contains("is-open") || rulesModal.classList.contains("is-open") || quotesModal.classList.contains("is-open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal() { modal.classList.add("is-open"); syncBodyScroll(); }
+    function closeModal() { modal.classList.remove("is-open"); syncBodyScroll(); }
+    function openRulesModal() { rulesModal.classList.add("is-open"); syncBodyScroll(); }
+    function closeRulesModal() { rulesModal.classList.remove("is-open"); syncBodyScroll(); }
+
+    function formatQuoteItem(item) {
+      if (typeof item === "string") return item.trim();
+      if (!item || typeof item !== "object") return "";
+      const body = String(item.quoteText ?? item.text ?? item.quote ?? "").trim();
+      const author = String(item.quoteAuthor ?? item.author ?? "").trim();
+      if (!body) return "";
+      return author ? `"${body}" — ${author}` : body;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function loadRemoteQuotes() {
+      if (!QUOTE_SOURCE_URL) return null;
+      if (Array.isArray(remoteQuotes)) return remoteQuotes;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(QUOTE_SOURCE_URL, { signal: controller.signal });
+        if (!res.ok) throw new Error("fetch failed");
+        const data = await res.json();
+        const raw = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : Array.isArray(data?.quotes)
+              ? data.quotes
+              : [];
+        const cleaned = raw.map(formatQuoteItem).filter(Boolean);
+        remoteQuotes = cleaned.length ? shuffleArray(cleaned) : [];
+        return remoteQuotes;
+      } catch {
+        remoteQuotes = [];
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function nextQuote() {
+      if (fetchingQuotes || !quoteTextEl) return;
+      fetchingQuotes = true;
+      if (QUOTE_SOURCE_URL && remoteQuotes === null) quoteTextEl.textContent = "Loading deck...";
+      try {
+        const remote = await loadRemoteQuotes();
+        const pool = remote && remote.length ? remote : QUOTE_DECK;
+        quoteTextEl.textContent = pool[quoteIdx % pool.length];
+        quoteIdx += 1;
+      } finally {
+        fetchingQuotes = false;
+      }
+    }
+
+    function openQuotesModal() { quotesModal.classList.add("is-open"); syncBodyScroll(); nextQuote(); }
+    function closeQuotesModal() { quotesModal.classList.remove("is-open"); syncBodyScroll(); }
+    function copyQuote() { navigator.clipboard?.writeText(quoteTextEl?.textContent || ""); showToast("Quote copied!"); }
+
     modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
+    rulesModal.addEventListener("click", (e) => { if (e.target === rulesModal) closeRulesModal(); });
+    quotesModal.addEventListener("click", (e) => { if (e.target === quotesModal) closeQuotesModal(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (quotesModal.classList.contains("is-open")) closeQuotesModal();
+      else if (rulesModal.classList.contains("is-open")) closeRulesModal();
+      else if (modal.classList.contains("is-open")) closeModal();
+    });
+
     ta.addEventListener("input", () => { cc.textContent = ta.value.length + " / 280"; });
 
     function showToast(msg) {
